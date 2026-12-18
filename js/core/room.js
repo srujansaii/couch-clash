@@ -368,10 +368,8 @@ export class Room {
     // The phone shell renders the game catalogue itself (it is interactive and
     // large); the view here is just the status strip above it.
     const leader = this.isLeader(pid);
-    const top = this.topVote();
     return V.col([
       V.text(leader ? 'You lead this room. Pick a game and tap Start.' : `Vote for a game. ${this.player(this.leaderId)?.name || 'The leader'} starts it.`, { muted: true, size: 'sm', center: true }),
-      top && leader ? V.button(`Start ${this.gameById[top].emoji} ${this.gameById[top].name} (most votes)`, { __room: 'start', gameId: top }, { variant: 'primary', wide: true }) : null,
     ], { center: true });
   }
   resultsView(pid) {

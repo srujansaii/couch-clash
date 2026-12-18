@@ -1,0 +1,16 @@
+{
+  "name": "couch-clash",
+  "version": "1.0.0",
+  "description": "Phone-and-TV party games for game night. No app, no accounts.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/fuzz.mjs && node test/server.mjs"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

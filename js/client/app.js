@@ -105,7 +105,8 @@ function showJoin({ code = '', error = '', name = '', auto = false } = {}) {
     if (!n) { errBox.textContent = 'Enter your name.'; errBox.classList.remove('hidden'); nameIn.focus(); return; }
     store.set('prefs', { name: n, color });
     const old = store.get('session');
-    const token = old && old.code === c ? old.token : 't' + Math.random().toString(36).slice(2, 12);
+    // reuse the seat only when the same person rejoins the same room; a new name is a new player
+    const token = old && old.code === c && String(old.name || '').trim().toLowerCase() === n.toLowerCase() ? old.token : 't' + Math.random().toString(36).slice(2, 12);
     joinRoom({ code: c, name: n, color, token });
   } }, 'Join the room');
   const form = h('form', { class: 'card stack', onsubmit: (e) => { e.preventDefault(); join.click(); } },

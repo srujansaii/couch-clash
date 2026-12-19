@@ -178,10 +178,12 @@ async function mqttHost(code) {
   }, 10000);
   const wire = () => {
     client.on('connect', () => {
-      client.subscribe(`${T}/h`, { qos: 1 });
-      client.subscribe(`${T}/p`, { qos: 1 });
-      presence();
-      if (!ready) { ready = true; em.emit('ready'); }
+      client.subscribe([`${T}/h`, `${T}/p`], { qos: 1 }, () => {
+        // ask any host already on this code to announce itself, then claim the code
+        client.publish(`${T}/h`, JSON.stringify({ t: 'probe', id: hostId }), { qos: 1 });
+        presence();
+        if (!ready) setTimeout(() => { if (!ready && !closed) { ready = true; em.emit('ready'); } }, 1500);
+      });
     });
     client.on('message', (topic, payload) => {
       let m; try { m = JSON.parse(payload.toString()); } catch (_) { return; }
@@ -190,9 +192,11 @@ async function mqttHost(code) {
         if (m && m.id && m.id !== hostId && Date.now() - m.t < PRESENCE_TTL && !ready) em.emit('error', 'taken');
         return;
       }
+      if (m && m.t === 'probe') { if (m.id !== hostId && ready) presence(); return; }
       if (!m || typeof m.from !== 'string') return;
       const from = m.from.slice(0, 32);
       if (m.t === 'bye') { if (clients.delete(from)) em.emit('close', from); return; }
+      if (m.t === 'hello') { presence(); return; } // answer a joiner's knock (brokers may drop retained presence)
       const isNew = !clients.has(from);
       clients.set(from, Date.now());
       if (isNew) em.emit('connect', from);
@@ -235,8 +239,12 @@ async function mqttClient(code) {
   let presenceTimer = null;
   const wire = () => {
     client.on('connect', () => {
-      client.subscribe([`${T}/p`, `${T}/c/${me}`], { qos: 1 });
-      if (!opened) presenceTimer = setTimeout(() => { if (!opened) fail('No room with that code. Check the letters and that the host screen is open.'); }, 5000);
+      client.subscribe([`${T}/p`, `${T}/c/${me}`], { qos: 1 }, () => {
+        if (opened) return;
+        const hello = () => { if (!opened && client.connected) client.publish(`${T}/h`, JSON.stringify({ from: me, t: 'hello' }), { qos: 1 }); };
+        hello(); setTimeout(hello, 1500); setTimeout(hello, 3500);
+        presenceTimer = setTimeout(() => { if (!opened) fail('No room with that code. Check the letters and that the host screen is open.'); }, 6000);
+      });
     });
     client.on('message', (topic, payload) => {
       if (topic === `${T}/p`) {

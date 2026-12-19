@@ -1,6 +1,7 @@
 import { V } from '../core/view.js';
 import { DRAW_WORDS } from '../data/drawwords.js';
 import { fmtList } from '../core/util.js';
+import { doodle } from '../core/botart.js';
 
 const DRAW_MS = 60000;
 const GUESS_MS = 40000;
@@ -32,7 +33,7 @@ const isDrawStep = (step) => step % 2 === 0;
 // Chain i at step s is handled by the player seated (i + s) % N.
 const handlerIndex = (chain, step, n) => (chain + step) % n;
 const chainForPlayer = (seat, step, n) => ((seat - step) % n + n) % n;
-const activeHumans = (ctx) => ctx.players.filter((p) => !p.bot && p.connected !== false);
+const activeHumans = (ctx) => ctx.players.filter((p) => p.bot || p.connected !== false);
 
 export default {
   id: 'sketchchain',
@@ -40,7 +41,7 @@ export default {
   emoji: '✏️',
   category: 'party',
   players: [4, 12],
-  bots: false,
+  bots: true,
   minutes: 15,
   blurb: 'Draw a prompt, pass it on, guess what it was. Watch the chain fall apart.',
   howTo: [
@@ -94,6 +95,26 @@ export default {
     }
   },
 
+  bot(state, pid, ctx) {
+    if (state.over) return null;
+    const n = ctx.players.length;
+    const seat = ctx.players.findIndex((p) => p.id === pid);
+    if (state.phase === 'play') {
+      if (seat < 0 || state.pending[pid] != null) return null;
+      if (isDrawStep(state.step)) return { t: 'draw', step: state.step, strokes: doodle(ctx.rng, 4 + ctx.rng.int(5)) };
+      // Bots "recognise" the subject sometimes; otherwise they guess another draw word.
+      const chain = state.chains[chainForPlayer(seat, state.step, n)];
+      const subject = state.step === 0 ? chain.prompt : (chain.steps[state.step - 2] ? (chain.steps[state.step - 2].text || chain.prompt) : chain.prompt);
+      const text = ctx.rng.chance(0.4) ? subject : ctx.rng.pick(DRAW_WORDS.filter((w) => w !== subject));
+      return { t: 'guess', step: state.step, text };
+    }
+    if (state.phase === 'vote') {
+      if (state.votes[pid] != null) return null;
+      const choices = state.chains.map((c, i) => i).filter((i) => state.chains[i].author !== pid);
+      return choices.length ? { t: 'vote', chain: ctx.rng.pick(choices) } : null;
+    }
+    return null; // bots never tap Next during the replay; humans drive it (auto-advance covers the rest)
+  },
   tick(state, ctx) {
     if (state.over) return;
     if (ctx.now < state.deadline) return;

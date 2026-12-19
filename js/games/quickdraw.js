@@ -1,6 +1,7 @@
 import { V } from '../core/view.js';
 import { DRAW_WORDS } from '../data/drawwords.js';
 import { normalizeText, fmtList } from '../core/util.js';
+import { doodleStroke } from '../core/botart.js';
 
 const CHOOSE_MS = 15000;
 const DRAW_MS = 60000;
@@ -37,6 +38,7 @@ function stem(s) {
 }
 const sameWord = (a, b) => normalizeText(a) === normalizeText(b) || stem(a) === stem(b);
 const activeHumans = (ctx) => ctx.players.filter((p) => !p.bot && p.connected !== false);
+const BOT_STROKES = 7;
 const artistOf = (state, ctx) => ctx.players[state.round];
 
 export default {
@@ -45,7 +47,7 @@ export default {
   emoji: '🎨',
   category: 'party',
   players: [3, 12],
-  bots: false,
+  bots: true,
   minutes: 10,
   blurb: 'One player draws a secret word, everyone else races to guess it.',
   howTo: [
@@ -107,6 +109,33 @@ export default {
     }
   },
 
+  bot(state, pid, ctx) {
+    if (state.over) return null;
+    const artist = artistOf(state, ctx);
+    if (pid === artist.id) {
+      if (state.phase === 'choose') return { t: 'pick', i: ctx.rng.int(state.options[state.round].length) };
+      if (state.phase === 'draw') {
+        // Add one stroke per call so the sketch grows on the TV, then send the finished drawing.
+        const strokes = (state.strokes || []).slice();
+        if (strokes.length >= BOT_STROKES) return { t: 'draw', round: state.round, strokes };
+        strokes.push(doodleStroke(ctx.rng, strokes.length));
+        return { t: 'draw', round: state.round, strokes, live: true };
+      }
+      return null;
+    }
+    if ((state.phase === 'draw' || state.phase === 'guess') && state.strokes && !state.guessed[pid]) {
+      // Chance of the right answer grows as the sketch fills in; wrong guesses are other draw words.
+      const seen = state.strokes.length;
+      const mine = state.wrong.filter((w) => w.pid === pid).length;
+      if (mine >= 3 && !ctx.rng.chance(0.25)) return null;
+      const pRight = state.phase === 'guess' ? 0.3 : Math.min(0.22, 0.03 * seen);
+      if (ctx.rng.chance(pRight)) return { t: 'guess', round: state.round, text: state.word };
+      if (ctx.rng.chance(0.45)) return null;
+      const others = DRAW_WORDS.filter((w) => w !== state.word);
+      return { t: 'guess', round: state.round, text: ctx.rng.pick(others) };
+    }
+    return null;
+  },
   tick(state, ctx) {
     if (state.over) return;
     const artist = artistOf(state, ctx);

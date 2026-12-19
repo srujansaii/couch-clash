@@ -122,3 +122,5 @@ timers are advanced. Write games so random play always terminates.
 - Verify: `node --check js/games/<id>.js && node test/fuzz.mjs --file js/games/<id>.js --steps 4000 --runs 3`, then `node scripts/build-registry.mjs`.
 
 Lowest-score-wins games: pass the real totals and set `state.over.lowerIsBetter = true`; the results screen then sorts ascending and says "Lowest score wins".
+
+Bots in creative games: writing games draw from a shared pool (`js/data/botquips.js`, per-fact `fakes` in `js/data/fibs.js`); drawing games build procedural doodles with `js/core/botart.js` (`doodleStroke` for live stroke-by-stroke drawing, `doodle` for a finished sketch). Bots should get the right answer only some of the time so humans can still win.

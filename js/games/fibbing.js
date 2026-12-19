@@ -20,7 +20,7 @@ export default {
   emoji: '🤥',
   category: 'party',
   players: [3, 12],
-  bots: false,
+  bots: true,
   minutes: 12,
   blurb: 'Invent a convincing fake answer to a strange fact, then spot the truth.',
   howTo: ['The TV shows an odd fact with a blank. Type a believable fake answer on your phone.', 'All the fakes and the real answer are shuffled. Pick the one you think is true (not your own).', 'Finding the truth earns 1000. Every player fooled by your fake earns you 500.', 'If your fake happens to be the truth, you get 500 straight away.', 'Six rounds. Most points wins.'],
@@ -48,6 +48,28 @@ export default {
       state.picks[pid] = i;
       if (ctx.players.every((p) => !active(p) || state.picks[p.id] != null)) reveal(state, ctx);
     }
+  },
+  bot(state, pid, ctx) {
+    if (state.over) return null;
+    const fib = state.fibs[state.i];
+    if (state.phase === 'write') {
+      if (state.fakes[pid] != null) return null;
+      const taken = new Set(Object.values(state.fakes).map(normalizeText));
+      const pool = (fib.fakes || []).filter((f) => !taken.has(normalizeText(f)));
+      const text = pool.length ? ctx.rng.pick(pool) : ctx.rng.pick(fib.fakes || [String(ctx.rng.int(90) + 10)]);
+      return { t: 'fake', text };
+    }
+    if (state.phase === 'pick') {
+      if (state.picks[pid] != null) return null;
+      const opts = state.options.map((o, i) => ({ o, i })).filter(({ o }) => !o.authors.includes(pid));
+      if (!opts.length) return null;
+      // Bots spot the truth about a third of the time; otherwise they fall for a fake.
+      const truth = opts.find(({ o }) => o.truth);
+      const fakes = opts.filter(({ o }) => !o.truth);
+      const pick = truth && (ctx.rng.chance(0.35) || !fakes.length) ? truth : ctx.rng.pick(fakes);
+      return { t: 'pick', i: pick.i };
+    }
+    return null;
   },
   tick(state, ctx) {
     if (state.over || ctx.now < state.deadline) return;

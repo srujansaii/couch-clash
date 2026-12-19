@@ -27,7 +27,7 @@ TV to see the same board.
 |---|---|---|---|
 | Bingo Blitz, Buzz Quiz, Code Grid, Colour Clash, Count Up, Dial In, Echo, Fast Fingers, Fibbing, Hot Seat, Hue Hints, Majority Rules, Math Blitz, Mind Meld, Odd Emoji, Odd One Out, Quick Draw, Quip Clash, Reflex, Scramble, Sketch Chain, True or False | Bluff, Deal Street, Eights Wild, Fuse, Go Fish, Hearts, Hold'em, Six-Card Golf, Twenty-One | Block Baron, Castle Roads, Code Breaker, Containment, Dots & Boxes, Draughts, Drop Four, Fleet Battle, Flip Disc, Gem Market, Island Settlers, Mansion Mystery, Memory Match, Rail Routes, Suspect Lineup, Tic Tac Toe, Tile Runs | Bust or Bank, Five Dice, Liar's Dice |
 
-1–16 players. Bots fill empty seats in most games.
+1–16 players. Bots fill empty seats in every game, including the drawing and writing ones.
 
 ## Architecture
 

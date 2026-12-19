@@ -1,6 +1,7 @@
 import { V } from '../core/view.js';
 import { PROMPTS } from '../data/prompts.js';
 import { fmtList, winnersByScore } from '../core/util.js';
+import { BOT_QUIPS } from '../data/botquips.js';
 
 const ROUNDS = 3;
 const WRITE_MS = 90000;
@@ -20,7 +21,7 @@ export default {
   emoji: '😂',
   category: 'party',
   players: [3, 12],
-  bots: false,
+  bots: true,
   minutes: 15,
   blurb: 'Write funny answers to silly prompts, then vote for the best quip.',
   howTo: ['Each round you get two fill-in-the-blank prompts on your phone. Type the funniest answer you can.', 'Each prompt goes to two players. The TV shows both answers and everyone else votes for their favourite.', '100 points per vote, plus 50 if the vote is unanimous.', 'Three rounds. Most points wins.'],
@@ -29,7 +30,7 @@ export default {
     const scores = {};
     for (const p of ctx.players) scores[p.id] = 0;
     const pool = ctx.rng.shuffle(PROMPTS.map((_, i) => i));
-    return { round: 0, phase: 'write', deadline: ctx.now + WRITE_MS, vi: 0, scores, ...dealRound(ctx, pool) };
+    return { round: 0, phase: 'write', deadline: ctx.now + WRITE_MS, vi: 0, scores, quips: ctx.rng.shuffle(BOT_QUIPS.map((_, i) => i)), ...dealRound(ctx, pool) };
   },
   act(state, pid, action, ctx) {
     if (state.over || !action) return;
@@ -55,6 +56,26 @@ export default {
       const voters = ctx.players.filter((p) => active(p) && !pr.authors.includes(p.id));
       if (voters.every((p) => pr.votes[p.id] != null)) revealPrompt(state, ctx);
     }
+  },
+  bot(state, pid, ctx) {
+    if (state.over) return null;
+    if (state.phase === 'write') {
+      const mine = state.assign[pid] || [];
+      const k = mine.findIndex((i) => state.prompts[i].answers[pid] == null);
+      if (k < 0) return null;
+      if (!state.quips.length) state.quips = ctx.rng.shuffle(BOT_QUIPS.map((_, i) => i));
+      return { t: 'answer', k, text: BOT_QUIPS[state.quips.shift()] };
+    }
+    if (state.phase === 'vote') {
+      const pr = state.prompts[state.vi];
+      if (!pr || pr.authors.includes(pid) || pr.votes[pid] != null) return null;
+      // Bots never vote for a blank; otherwise a slight lean toward the shorter quip.
+      const a = pr.answers[pr.authors[0]], b = pr.answers[pr.authors[1]];
+      if (a === NO_ANSWER && b !== NO_ANSWER) return { t: 'vote', i: 1 };
+      if (b === NO_ANSWER && a !== NO_ANSWER) return { t: 'vote', i: 0 };
+      return { t: 'vote', i: ctx.rng.chance(a.length <= b.length ? 0.6 : 0.4) ? 0 : 1 };
+    }
+    return null;
   },
   tick(state, ctx) {
     if (state.over || ctx.now < state.deadline) return;

@@ -307,7 +307,11 @@ class PhoneShell {
       this.body.replaceChildren(...[strip, this.viewHost].filter(Boolean));
     }
     if (meta.error) toast(meta.error);
-    if (this.sheet) this.renderSheet();
+    // Re-render an open sheet only when something it shows has changed, so a tap is never lost to a rebuild.
+    if (this.sheet) {
+      const key = JSON.stringify([meta.phase, meta.gameId, meta.leader, meta.code, meta.players.map((p) => [p.id, p.name, p.connected, p.leader, p.bot])]);
+      if (key !== this.sheetKey) this.renderSheet();
+    }
   }
   act(a) {
     if (a && a.__room) { const { __room, ...rest } = a; this.send({ t: __room, ...rest }); }
@@ -394,6 +398,7 @@ class PhoneShell {
     }
     const bg = h('div', { class: 'sheet-bg', onclick: (e) => { if (e.target === bg) this.closeSheet(); } }, h('div', { class: 'sheet' }, ...content.filter(Boolean)));
     document.body.appendChild(bg);
+    this.sheetKey = JSON.stringify([m.phase, m.gameId, m.leader, m.code, m.players.map((p) => [p.id, p.name, p.connected, p.leader, p.bot])]);
   }
 }
 function topOf(tally) { let b = null, n = 0; for (const [k, v] of Object.entries(tally || {})) if (v > n) { b = k; n = v; } return b; }

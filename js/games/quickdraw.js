@@ -49,8 +49,8 @@ export default {
   minutes: 10,
   blurb: 'One player draws a secret word, everyone else races to guess it.',
   howTo: [
-    'The artist picks one of three words and has a minute to draw it. Tap Done when the sketch is ready.',
-    'The drawing appears on the TV. Everyone else types guesses on their phone.',
+    'The artist picks one of three words and has a minute to draw it. The sketch shows on the TV as it grows.',
+    'Everyone else types guesses on their phone as soon as the first line appears.',
     'First correct guess scores 3, the artist gets 2, later correct guesses score 1.',
     'Everyone is the artist once. Highest score wins.',
   ],
@@ -77,16 +77,17 @@ export default {
       const i = Number(action.i);
       if (!Number.isInteger(i) || i < 0 || i >= state.options[state.round].length) return;
       startDrawing(state, ctx, state.options[state.round][i]);
-    } else if (state.phase === 'draw') {
-      if (pid !== artist.id || action.t !== 'draw' || action.round !== state.round) return;
+    } else if (state.phase === 'draw' && pid === artist.id) {
+      if (action.t !== 'draw' || action.round !== state.round) return;
       const strokes = cleanStrokes(action.strokes);
       if (!strokes) return;
       state.strokes = strokes;
+      if (action.live) return; // streamed while drawing: the TV updates, guessing stays open
       state.phase = 'guess';
       state.deadline = ctx.now + GUESS_MS;
-    } else if (state.phase === 'guess') {
+    } else if (state.phase === 'draw' || state.phase === 'guess') {
       if (pid === artist.id || action.t !== 'guess' || action.round !== state.round) return;
-      if (state.guessed[pid]) return;
+      if (state.guessed[pid] || !state.strokes) return;
       const text = cleanText(action.text);
       if (!text) return;
       if (sameWord(text, state.word)) {
@@ -126,10 +127,10 @@ export default {
     if (state.phase === 'choose') {
       return V.col([head, V.title(`${artist.name} is choosing a word…`), scoreboard(state, ctx)], { center: true });
     }
-    if (state.phase === 'draw') {
-      return V.col([head, V.title(`${artist.name} is drawing…`, 'The sketch appears here when they tap Done'), scoreboard(state, ctx)], { center: true });
+    if (state.phase === 'draw' && !state.strokes) {
+      return V.col([head, V.title(`${artist.name} is drawing…`, 'The sketch shows up here as they draw'), scoreboard(state, ctx)], { center: true });
     }
-    if (state.phase === 'guess') {
+    if (state.phase === 'draw' || state.phase === 'guess') {
       const recent = state.wrong.slice(-4).map((w) => `${ctx.name(w.pid)}: ${w.text}`);
       return V.col([
         head,
@@ -160,15 +161,15 @@ export default {
         ...state.options[state.round].map((w, i) => V.button(w, { t: 'pick', i }, { variant: 'primary', wide: true })),
       ], { center: true });
     }
-    if (state.phase === 'draw') {
-      if (!me) return V.col([head, V.title(`${artist.name} is drawing…`, 'Get ready to guess')], { center: true });
+    if (state.phase === 'draw' && me) {
       return V.col([
         head,
-        V.title(`Draw: ${state.word}`, 'Tap Done to send it to the TV'),
-        V.draw({ t: 'draw', round: state.round }, { key: 'd' + state.round, seconds: DRAW_MS / 1000 }),
+        V.title(`Draw: ${state.word}`, `${state.correct.length ? state.correct.length + ' guessed it · ' : ''}It shows live on the TV. Tap Done when finished`),
+        V.draw({ t: 'draw', round: state.round }, { key: 'd' + state.round, seconds: DRAW_MS / 1000, live: true }),
       ], { center: true });
     }
-    if (state.phase === 'guess') {
+    if (state.phase === 'draw' && !state.strokes) return V.col([head, V.title(`${artist.name} is drawing…`, 'Get ready to guess')], { center: true });
+    if (state.phase === 'draw' || state.phase === 'guess') {
       if (me) return V.col([head, V.title(`They are guessing: ${state.word}`, `${state.correct.length} correct so far`), V.sketch(state.strokes, { size: 'sm' })], { center: true });
       if (state.guessed[pid]) return V.col([head, V.title(`Correct! +${state.gained[pid] || 0}`, 'Waiting for the others…')], { center: true });
       return V.col([

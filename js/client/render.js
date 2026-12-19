@@ -232,14 +232,17 @@ function buildDraw(v, send, key) {
   });
   width = 8;
   const undo = el('button', 'v-btn v-btn-ghost v-small', 'Undo'); undo.type = 'button';
-  undo.addEventListener('click', () => { strokes.pop(); redraw(); });
+  undo.addEventListener('click', () => { strokes.pop(); redraw(); changed(); });
   const clear = el('button', 'v-btn v-btn-ghost v-small', 'Clear'); clear.type = 'button';
-  clear.addEventListener('click', () => { strokes.length = 0; redraw(); });
+  clear.addEventListener('click', () => { strokes.length = 0; redraw(); changed(); });
   const done = el('button', 'v-btn v-btn-primary', v.submitLabel || 'Done');
   done.type = 'button';
-  let action = v.action;
-  done.addEventListener('click', () => { send({ ...action, strokes: compact(strokes) }); done.disabled = true; done.textContent = 'Sent ✓'; });
-  wrap._update = (nv) => { action = nv.action; };
+  let action = v.action, live = !!v.live, liveTimer = null, dirty = false;
+  // live mode: stream the strokes so far (throttled) so the TV can show the sketch as it grows
+  const pushLive = () => { liveTimer = null; if (!live || !dirty) return; dirty = false; send({ ...action, live: true, strokes: compact(strokes) }); };
+  const changed = () => { if (!live) return; dirty = true; if (!liveTimer) liveTimer = setTimeout(pushLive, 350); };
+  done.addEventListener('click', () => { if (liveTimer) { clearTimeout(liveTimer); liveTimer = null; } send({ ...action, strokes: compact(strokes) }); done.disabled = true; done.textContent = 'Sent ✓'; });
+  wrap._update = (nv) => { action = nv.action; live = !!nv.live; };
   wrap._getStrokes = () => compact(strokes);
   const redraw = () => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 400, 300); paint(ctx, strokes); };
   const pos = (ev) => {
@@ -249,7 +252,7 @@ function buildDraw(v, send, key) {
   };
   const start = (ev) => { ev.preventDefault(); cur = { c: color, w: width, p: [pos(ev)] }; strokes.push(cur); paint(ctx, [cur]); };
   const move = (ev) => { if (!cur) return; ev.preventDefault(); cur.p.push(pos(ev)); paintSegment(ctx, cur); };
-  const end = () => { cur = null; };
+  const end = () => { if (cur) changed(); cur = null; };
   canvas.addEventListener('pointerdown', start);
   canvas.addEventListener('pointermove', move);
   window.addEventListener('pointerup', end);

@@ -81,7 +81,7 @@ Create with the `V` helpers in `js/core/view.js`. All are plain objects.
 | `V.grid(cols, cells, {size:'sm'|'md'|'lg', gap})` | grid; cell = `{ label?, emoji?, color?, bg?, action?, disabled?, dim? }` |
 | `V.cards(cards, {small, overlap})` | playing cards; card = `{ id, rank, suit, action?, selected?, faceDown?, disabled? }` |
 | `V.input(action, {placeholder, maxLen, submitLabel, key, multiline, numeric})` | text field + submit; sends `{...action, text}` |
-| `V.draw(action, {key, seconds})` | drawing canvas + Done; sends `{...action, strokes}` |
+| `V.draw(action, {key, seconds, live})` | drawing canvas + Done; sends `{...action, strokes}`; with `live: true` it also sends `{...action, live: true, strokes}` (throttled) after every stroke so the TV can show the sketch as it grows |
 | `V.sketch(strokes, {size})` | shows strokes someone drew |
 | `V.timer(until, {label})` | countdown to host timestamp `until` |
 | `V.scores(rows)` | scoreboard; row = `{ name, color, score, note?, highlight? }` |

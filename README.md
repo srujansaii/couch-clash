@@ -23,9 +23,9 @@ TV to see the same board.
 
 ## The games
 
-| Party | Cards | Board | Dice |
+| Party (22) | Cards (9) | Board (17) | Dice (3) |
 |---|---|---|---|
-| Buzz Quiz, Quip Clash, Mind Meld, Fibbing, Odd One Out, Majority Rules, Scramble, Sketch Chain, Quick Draw, Hue Hints, Code Grid, Hot Seat, Bingo Blitz | Eights Wild, Twenty-One, Hold'em, Bluff, Go Fish, Hearts, Six-Card Golf | Drop Four, Fleet Battle, Flip Disc, Draughts, Dots & Boxes, Tic Tac Toe, Memory Match, Suspect Lineup, Code Breaker | Bust or Bank, Five Dice, Liar's Dice |
+| Bingo Blitz, Buzz Quiz, Code Grid, Colour Clash, Count Up, Dial In, Echo, Fast Fingers, Fibbing, Hot Seat, Hue Hints, Majority Rules, Math Blitz, Mind Meld, Odd Emoji, Odd One Out, Quick Draw, Quip Clash, Reflex, Scramble, Sketch Chain, True or False | Bluff, Deal Street, Eights Wild, Fuse, Go Fish, Hearts, Hold'em, Six-Card Golf, Twenty-One | Block Baron, Castle Roads, Code Breaker, Containment, Dots & Boxes, Draughts, Drop Four, Fleet Battle, Flip Disc, Gem Market, Island Settlers, Mansion Mystery, Memory Match, Rail Routes, Suspect Lineup, Tic Tac Toe, Tile Runs | Bust or Bank, Five Dice, Liar's Dice |
 
 1–16 players. Bots fill empty seats in most games.
 

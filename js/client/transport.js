@@ -327,8 +327,8 @@ async function fallbackClient(code) {
     peer.onClose((why) => {
       if (closed) return;
       if (settled) { em.emit('close', why); return; }
-      // WebRTC did not come up: fall back (a clear "no room" from the broker is final).
-      if (/No room/.test(why || '')) { em.emit('close', why); return; }
+      // WebRTC did not come up (or the host is not on the WebRTC broker): try the relay,
+      // whose presence check gives the definitive "no room" answer.
       startMqtt(why);
     });
   } else {

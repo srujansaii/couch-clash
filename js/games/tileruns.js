@@ -66,9 +66,7 @@ function finishLowest(state, ctx, why) {
   for (const p of ctx.players) scores[p.id] = handValue(state.hands[p.id]);
   const low = Math.min(...Object.values(scores));
   const winners = ctx.players.filter((p) => scores[p.id] === low).map((p) => p.id);
-  // report as "points against", lower is better: show as negative so the room sorts sensibly
-  const shown = {}; for (const p of ctx.players) shown[p.id] = -scores[p.id];
-  state.over = { winners, scores: shown, summary: `${why} ${fmtList(winners.map((w) => ctx.name(w)))} ${winners.length > 1 ? 'have' : 'has'} the lowest hand (${low}).` };
+  state.over = { winners, scores, lowerIsBetter: true, summary: `${why} ${fmtList(winners.map((w) => ctx.name(w)))} ${winners.length > 1 ? 'have' : 'has'} the lowest hand (${low}).` };
 }
 function nextTurn(state, ctx) {
   if (state.over) return;

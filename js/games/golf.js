@@ -85,8 +85,8 @@ function scoreHole(state, ctx) {
     const best = Math.min(...Object.values(totals));
     const winners = ctx.players.filter((p) => totals[p.id] === best).map((p) => p.id);
     const scores = {};
-    for (const p of ctx.players) scores[p.id] = -totals[p.id];
-    state.over = { winners, scores, summary: `${fmtList(winners.map((w) => ctx.name(w)))} finished ${best} after ${HOLES} holes (lower is better; scores shown negated).` };
+    for (const p of ctx.players) scores[p.id] = totals[p.id];
+    state.over = { winners, scores, lowerIsBetter: true, summary: `${fmtList(winners.map((w) => ctx.name(w)))} finished on ${best} after ${HOLES} holes.` };
   }
 }
 

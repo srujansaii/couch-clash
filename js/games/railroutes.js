@@ -105,6 +105,10 @@ function endTurn(state, ctx) {
   state.offer = null;
   if (state.lastRound != null) { state.lastRound--; if (state.lastRound <= 0) { finish(state, ctx); return; } }
   if (state.turnCount >= TURN_CAP) { finish(state, ctx); return; }
+  // Nothing left to build: every open link is longer than anyone's remaining cars.
+  const open = ROUTES.filter((r, i) => state.owners[i] == null);
+  const maxCars = Math.max(...ctx.players.map((p) => state.players[p.id].cars));
+  if (!open.length || open.every((r) => r.len > maxCars)) { finish(state, ctx); return; }
   state.turn = (state.turn + 1) % ctx.players.length;
   startTurn(state, ctx);
 }

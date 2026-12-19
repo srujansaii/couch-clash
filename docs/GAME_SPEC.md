@@ -120,3 +120,5 @@ timers are advanced. Write games so random play always terminates.
 - Must terminate under random play (the fuzz test fires random actions and jumps time); add a hard cap on rounds/turns as a safety net.
 - State is plain JSON. All names, prompts, words and rule text are original writing.
 - Verify: `node --check js/games/<id>.js && node test/fuzz.mjs --file js/games/<id>.js --steps 4000 --runs 3`, then `node scripts/build-registry.mjs`.
+
+Lowest-score-wins games: pass the real totals and set `state.over.lowerIsBetter = true`; the results screen then sorts ascending and says "Lowest score wins".

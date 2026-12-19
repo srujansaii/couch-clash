@@ -190,8 +190,10 @@ export class Room {
   finish(over) {
     this.phase = 'results';
     const scores = over.scores || null;
-    const winners = (over.winners && over.winners.length) ? over.winners : (scores ? winnersByScore(scores) : []);
-    this.results = { gameId: this.game.id, gameName: this.game.name, winners, scores, summary: over.summary || '' };
+    const lower = !!over.lowerIsBetter;
+    const winners = (over.winners && over.winners.length) ? over.winners
+      : (scores ? winnersByScore(lower ? Object.fromEntries(Object.entries(scores).map(([k, v]) => [k, -v])) : scores) : []);
+    this.results = { gameId: this.game.id, gameName: this.game.name, winners, scores, lowerIsBetter: lower, summary: over.summary || '' };
     this.log(winners.length ? `${fmtList(winners.map((w) => this.ctx.name(w)))} won ${this.game.name}` : `${this.game.name} over`);
     this.botDue = {};
   }
@@ -375,12 +377,13 @@ export class Room {
   resultsView(pid) {
     const r = this.results;
     const names = r.winners.map((w) => this.ctx.name(w));
-    const rows = r.scores ? Object.entries(r.scores).sort((a, b) => b[1] - a[1])
+    const rows = r.scores ? Object.entries(r.scores).sort((a, b) => (r.lowerIsBetter ? a[1] - b[1] : b[1] - a[1]))
       .map(([id, s]) => ({ name: this.ctx.name(id), color: this.ctx.color(id), score: s, highlight: r.winners.includes(id) })) : null;
     const youWon = pid && r.winners.includes(pid);
     const items = [
       V.title(r.winners.length ? (youWon ? '🏆 You win!' : `🏆 ${fmtList(names)} win${names.length === 1 ? 's' : ''}!`) : 'Game over', r.gameName),
       r.summary ? V.text(r.summary, { center: true, muted: true }) : null,
+      rows && r.lowerIsBetter ? V.text('Lowest score wins', { center: true, muted: true, size: 'sm' }) : null,
       rows ? V.scores(rows) : (r.winners.length ? V.players(r.winners.map((w) => ({ name: this.ctx.name(w), color: this.ctx.color(w), status: 'winner' }))) : null),
     ];
     if (pid && this.isLeader(pid)) {

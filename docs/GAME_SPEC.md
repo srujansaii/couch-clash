@@ -109,3 +109,14 @@ the named palette tokens `'red' 'orange' 'yellow' 'green' 'teal' 'blue' 'purple'
 and fires random ones for thousands of steps. It fails on any thrown error, any
 non-serializable state, a view that isn't valid, or a game that never ends when
 timers are advanced. Write games so random play always terminates.
+
+## Quality bar (every game)
+
+- The phone always says what to do right now at the top ("Your turn: pick a column", "Waiting for Sam…") and shows the player's own score/hand. The TV never shows secret information.
+- All timing via `state.deadline` + `tick()`; show `V.timer(state.deadline)`. Never `setTimeout`.
+- `act()` ignores every invalid/stale action silently (wrong phase, wrong player, out-of-range index, bad types). Never throw. Sanitize text: trim, slice to max 60 chars, empty = no answer. Validate strokes arrays.
+- Disconnected humans (`ctx.player(pid).connected === false`) never block: phases advance when all CONNECTED non-bot players have acted, or on the deadline; turn-based games auto-move for them on the deadline (same move the bot would make).
+- End with `state.over = { winners, scores?, summary }`; `winners` is an array of pids (empty = draw).
+- Must terminate under random play (the fuzz test fires random actions and jumps time); add a hard cap on rounds/turns as a safety net.
+- State is plain JSON. All names, prompts, words and rule text are original writing.
+- Verify: `node --check js/games/<id>.js && node test/fuzz.mjs --file js/games/<id>.js --steps 4000 --runs 3`, then `node scripts/build-registry.mjs`.

@@ -1,0 +1,23 @@
+// Categories for Mind Meld: everyone names one thing in the category.
+export const CATEGORIES = [
+  'A pizza topping', 'Something in a kitchen drawer', 'A farm animal', 'A breakfast food', 'A colour of the rainbow',
+  'A kind of tree', 'A musical instrument', 'Something you take to the beach', 'A board game piece', 'A type of weather',
+  'A vegetable', 'A fruit that is red', 'A room in a house', 'Something found in a garage', 'A planet',
+  'A kind of bird', 'An ocean animal', 'Something you wear on your feet', 'A sport played with a ball', 'A dessert',
+  'A flavour of ice cream', 'Something cold', 'Something hot', 'A pet', 'A thing with wheels',
+  'A kitchen appliance', 'A type of pasta', 'A superhero power', 'A school subject', 'Something in a pencil case',
+  'A holiday', 'Something that is yellow', 'A piece of furniture', 'A garden tool', 'A thing you find in a park',
+  'A type of cheese', 'A sandwich filling', 'Something you drink in the morning', 'A thing with a screen', 'A season',
+  'A kind of hat', 'A zoo animal', 'Something sticky', 'A wild cat', 'Something in a bathroom',
+  'A kind of nut', 'A word that rhymes with cat', 'A loud thing', 'A thing that flies', 'Something you find in a forest',
+  'A soup', 'A kind of bread', 'Something you can bake', 'A reason to be late', 'A chore',
+  'Something you might lose', 'A thing in a toolbox', 'A circus act', 'A dance', 'A camping item',
+  'A kind of berry', 'Something soft', 'A sea creature with tentacles or shells', 'A job that needs a uniform', 'A kind of shoe',
+  'A dinosaur', 'Something that smells nice', 'A winter activity', 'A summer activity', 'A snack for a road trip',
+  'A kind of fish', 'Something in a first-aid kit', 'A thing at a birthday party', 'A fairground ride', 'A thing in outer space',
+  'A kind of dog', 'A fast animal', 'A slow animal', 'A thing you plug in', 'A body part you have two of',
+  'A kind of flower', 'A condiment', 'A herb or spice', 'Something made of wood', 'Something made of glass',
+  'A thing in a classroom', 'A thing at a hospital', 'A kind of boat', 'A thing with buttons', 'A kind of coin or note',
+  'A shape', 'A thing you find at the airport', 'A sweet treat at the movies', 'A kind of jam', 'Something round',
+  'A thing that bounces', 'A noise an animal makes', 'A card game', 'A thing in a wallet', 'A kind of storm',
+];

@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = path.join(root, 'js/games');
-const files = fs.readdirSync(dir).filter((f) => f.endsWith('.js') && !f.startsWith('_')).sort();
+const files = fs.readdirSync(dir).filter((f) => f.endsWith('.js') && !f.startsWith('_') && !f.startsWith('.')).sort();
 const mods = [];
 for (const f of files) {
   const m = (await import(pathToFileURL(path.join(dir, f)).href)).default;

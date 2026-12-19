@@ -68,13 +68,14 @@ const GAME_BY_ID = Object.fromEntries(GAMES.map((g) => [g.id, g]));
 // -------------------------------------------------------------- routing
 function route() {
   if (current) { try { current.stop(); } catch (_) { /* ignore */ } current = null; }
-  const hash = location.hash.replace(/^#\/?/, '');
-  const [path, arg] = hash.split('/');
-  const q = new URLSearchParams(location.search);
-  if (path === 'board') return showBoard();
+  const raw = location.hash.replace(/^#\/?/, '');
+  const [hashPath, hashQuery] = raw.split('?');
+  const [path, arg] = hashPath.split('/');
+  const q = new URLSearchParams(hashQuery || location.search);
+  if (path === 'board') return showBoard({ code: (q.get('code') || '').toUpperCase() });
   if (path === 'host') return showHostPhone();
   if (path === 'watch' && arg) return showWatch(arg.toUpperCase());
-  if (path === 'join' && arg) return showJoin({ code: arg.toUpperCase() });
+  if (path === 'join' && arg) return showJoin({ code: arg.toUpperCase(), name: q.get('name') || '', auto: q.get('auto') === '1' });
   if (path === 'how') return showHow();
   if (path === 'play') {
     const s = store.get('session');
@@ -87,8 +88,9 @@ function route() {
 window.addEventListener('hashchange', route);
 
 // ------------------------------------------------------------ join page
-function showJoin({ code = '', error = '' } = {}) {
+function showJoin({ code = '', error = '', name = '', auto = false } = {}) {
   const prefs = store.get('prefs', {});
+  if (name) prefs.name = name;
   let color = prefs.color || PLAYER_COLORS[Math.floor(Math.random() * PLAYER_COLORS.length)].hex;
   const codeIn = h('input', { class: 'code', placeholder: 'ABCDE', maxLength: 6, value: code, autocapitalize: 'characters', autocomplete: 'off', spellcheck: false, inputmode: 'text' });
   const nameIn = h('input', { placeholder: 'Your name', maxLength: 16, value: prefs.name || '', autocomplete: 'nickname' });
@@ -124,6 +126,7 @@ function showJoin({ code = '', error = '' } = {}) {
     ),
     footer()));
   if (code) nameIn.focus(); else codeIn.focus();
+  if (auto && code && prefs.name) setTimeout(() => join.click(), 50);
 }
 
 function showHow() {
@@ -160,7 +163,7 @@ class HostRuntime {
     this.net = null;
     this.status = 'starting';
     this.onStatus = () => {};
-    this.timer = setInterval(() => this.room.tick(), 250);
+    this.timer = setInterval(() => this.room.tick(), 120);
   }
   async start() {
     for (let attempt = 0; attempt < 6; attempt++) {
@@ -487,9 +490,9 @@ function boardFrame({ code, net }) {
   };
   return { update, root, stage };
 }
-async function showBoard() {
+async function showBoard({ code = '' } = {}) {
   app.replaceChildren(h('div', { class: 'board' }, h('div', { class: 'board-top' }, brand()), h('div', { class: 'board-center' }, h('p', { class: 'muted', style: 'font-size:24px' }, 'Opening a room…'))));
-  const host = new HostRuntime(roomCode(makeRng()));
+  const host = new HostRuntime(/^[A-Z]{4,6}$/.test(code) ? code : roomCode(makeRng()));
   current = { kind: 'board', stop: () => host.stop() };
   const ok = await host.start();
   if (!ok) { app.replaceChildren(h('div', { class: 'screen' }, brand(), h('div', { class: 'err', style: 'margin-top:30px' }, host.error || 'Could not open a room.'), h('button', { class: 'btn', style: 'margin-top:14px', onclick: () => location.reload() }, 'Try again'))); return; }
